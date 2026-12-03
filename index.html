@@ -1,1 +1,266 @@
-<!doctype html><title>test</title>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>옥외매체 바잉</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --text:#1d1d1f; --muted:#6b6b72; --line:#e3e3e8; --accent:#2f6fed; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#16161a; --card:#202026; --text:#f2f2f5; --muted:#9a9aa5; --line:#33333b; --accent:#6d97ff; }
+  }
+  :root[data-theme="dark"] { --bg:#16161a; --card:#202026; --text:#f2f2f5; --muted:#9a9aa5; --line:#33333b; --accent:#6d97ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Malgun Gothic", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:1; }
+  h1 { font-size:18px; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .filters { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
+  input, select, button { font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--text); width:100%; }
+  button { background:var(--accent); color:#fff; border:none; cursor:pointer; width:auto; padding:8px 12px; }
+  main { padding:16px; }
+  .count { color:var(--muted); font-size:13px; margin-bottom:8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; cursor:pointer; }
+  .card b { font-size:15px; }
+  .meta { color:var(--muted); font-size:13px; margin-top:4px; line-height:1.5; }
+  .badge { display:inline-block; font-size:11px; padding:2px 6px; border-radius:4px; background:var(--line); color:var(--muted); margin-left:4px; }
+  #detail, #login { display:none; }
+  #login { padding:24px; text-align:center; }
+  .back { background:transparent; color:var(--accent); padding:0; margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { border-bottom:1px solid var(--line); padding:6px; text-align:left; vertical-align:top; }
+  .error { color:#d33; font-size:13px; }
+  @media (max-width: 480px) { main { padding:12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>옥외매체 바잉 <button id="logoutBtn" style="display:none">로그아웃</button></h1>
+  <div class="filters">
+    <input id="kw" placeholder="매체명·위치·비고 검색">
+    <select id="region"><option value="">지역 전체</option></select>
+    <input id="kind" placeholder="매체 종류 (예: PSD)">
+    <select id="material"><option value="">소재 전체</option></select>
+    <input id="minPrice" type="number" placeholder="월 광고료 최소(원)">
+    <input id="maxPrice" type="number" placeholder="월 광고료 최대(원)">
+    <button id="searchBtn">검색</button>
+  </div>
+</header>
+
+<main>
+  <section id="login">
+    <p>구글 계정으로 로그인하면 시트 데이터를 불러옵니다.</p>
+    <button id="loginBtn">구글 계정으로 로그인</button>
+    <p class="error" id="loginError"></p>
+  </section>
+
+  <section id="list">
+    <div class="count" id="count">로그인 후 데이터를 불러옵니다.</div>
+    <div id="results"></div>
+  </section>
+
+  <section id="detail">
+    <button class="back" id="backBtn">← 목록으로</button>
+    <div id="detailBody"></div>
+  </section>
+</main>
+
+<script>
+/* ==== 설정 ==== */
+// 1) 시트 ID: 시트 주소의 /d/ 와 /edit 사이 값
+const SPREADSHEET_ID = '1eiTmBKcFPPT1Tn5JR5TvXA_lNdr56Kaf_WwIP3X0d5o';
+// 2) OAuth 클라이언트 ID: Google Cloud Console에서 발급 (아래 안내 참고)
+const CLIENT_ID = '206471262725-1fojst8nealrg8n2hv7tcd4tnscit8jk.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+const TAB_MEDIA = '매체';
+const TAB_PRICE = '가격';
+
+/* ==== 상태 ==== */
+let accessToken = null;
+let tokenClient = null;
+let MEDIA = [];          // 매체 목록 (가격 포함)
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => (n == null || n === '') ? '-' : Number(n).toLocaleString('ko-KR') + '원';
+
+/* ==== 인증 ==== */
+function initAuth() {
+  if (!window.google || !google.accounts) {
+    // 스크립트가 아직 안 붙었거나 네트워크/보안 정책으로 막힌 경우
+    setTimeout(initAuth, 300);
+    return;
+  }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: resp => {
+      if (resp.error) { showLoginError('로그인 실패: ' + resp.error); return; }
+      accessToken = resp.access_token;
+      $('login').style.display = 'none';
+      $('logoutBtn').style.display = 'inline-block';
+      loadData();
+    }
+  });
+  $('login').style.display = 'block';
+}
+
+$('loginBtn').addEventListener('click', () => {
+  if (!tokenClient) { showLoginError('로그인 준비 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
+  tokenClient.requestAccessToken({ prompt: 'consent' });
+});
+
+$('logoutBtn').addEventListener('click', () => {
+  if (accessToken && google.accounts) google.accounts.oauth2.revoke(accessToken, () => {});
+  accessToken = null;
+  MEDIA = [];
+  $('results').innerHTML = '';
+  $('count').textContent = '';
+  $('logoutBtn').style.display = 'none';
+  $('login').style.display = 'block';
+});
+
+function showLoginError(msg) { $('loginError').textContent = msg; }
+
+/* ==== 시트 읽기 ==== */
+async function readTab(tab) {
+  const range = encodeURIComponent(tab);
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${range}?valueRenderOption=UNFORMATTED_VALUE`;
+  const res = await fetch(url, { headers: { Authorization: 'Bearer ' + accessToken } });
+  if (res.status === 401) throw new Error('인증이 만료되었습니다. 다시 로그인해 주세요.');
+  if (res.status === 403) throw new Error('이 시트를 읽을 권한이 없습니다. 시트 공유 설정을 확인해 주세요.');
+  if (!res.ok) throw new Error('시트 읽기 실패 (' + res.status + ')');
+  const body = await res.json();
+  const values = body.values || [];
+  if (!values.length) return [];
+  const header = values.shift();
+  return values
+    .filter(row => row.some(c => c !== '' && c != null))
+    .map(row => {
+      const o = {};
+      header.forEach((h, i) => (o[h] = row[i] == null ? '' : row[i]));
+      return o;
+    });
+}
+
+async function loadData() {
+  $('count').textContent = '데이터 불러오는 중...';
+  try {
+    const [media, prices] = await Promise.all([readTab(TAB_MEDIA), readTab(TAB_PRICE)]);
+    const byId = {};
+    prices.forEach(p => { (byId[p.media_id] = byId[p.media_id] || []).push(p); });
+    MEDIA = media.map(m => {
+      const pr = byId[m.media_id] || [];
+      const monthly = pr.filter(p => p['항목'] === '월광고료' && p['금액_최소'] !== '').map(p => Number(p['금액_최소']));
+      return {
+        media_id: m.media_id,
+        매체명: m['매체명(추정)'],
+        지역: m['지역'],
+        위치: m['위치'],
+        매체종류: m['매체종류'],
+        소재: m['소재'],
+        운영조건: m['운영조건'],
+        총수량: m['총수량'],
+        비고: m['비고'],
+        검토상태: m['검토상태'],
+        월광고료_최소: monthly.length ? Math.min.apply(null, monthly) : null,
+        가격: pr
+      };
+    });
+    fillFilterOptions();
+    runSearch();
+  } catch (e) {
+    $('count').innerHTML = '<span class="error">' + esc(e.message) + '</span>';
+  }
+}
+
+function fillFilterOptions() {
+  const uniq = key => Array.from(new Set(MEDIA.map(m => m[key]).filter(v => v))).sort();
+  $('region').innerHTML = '<option value="">지역 전체</option>' + uniq('지역').map(v => `<option>${esc(v)}</option>`).join('');
+  $('material').innerHTML = '<option value="">소재 전체</option>' + uniq('소재').map(v => `<option>${esc(v)}</option>`).join('');
+}
+
+/* ==== 검색 ==== */
+function filterMedia() {
+  const kw = $('kw').value.toLowerCase().trim();
+  const region = $('region').value;
+  const kind = $('kind').value.trim();
+  const material = $('material').value;
+  const min = $('minPrice').value;
+  const max = $('maxPrice').value;
+
+  return MEDIA.filter(m => {
+    if (kw && [m.매체명, m.위치, m.매체종류, m.소재, m.비고].join(' ').toLowerCase().indexOf(kw) === -1) return false;
+    if (region && m.지역 !== region) return false;
+    if (kind && String(m.매체종류).indexOf(kind) === -1) return false;
+    if (material && m.소재 !== material) return false;
+    if (min && (m.월광고료_최소 === null || m.월광고료_최소 < Number(min))) return false;
+    if (max && (m.월광고료_최소 === null || m.월광고료_최소 > Number(max))) return false;
+    return true;
+  });
+}
+
+function runSearch() {
+  if (!MEDIA.length && !accessToken) return;
+  renderList(filterMedia());
+}
+
+function renderList(rows) {
+  $('count').textContent = rows.length + '건';
+  $('results').innerHTML = rows.map(m => `
+    <div class="card" data-id="${esc(m.media_id)}">
+      <b>${esc(m.매체명 || '(이름 없음)')}</b>
+      ${m.검토상태 && m.검토상태 !== '검토완료' ? '<span class="badge">검토 전</span>' : ''}
+      <div class="meta">
+        ${esc(m.지역)} · ${esc(m.위치)}<br>
+        ${esc(m.매체종류)} · ${esc(m.소재)}<br>
+        월 광고료 최소 ${won(m.월광고료_최소)}
+      </div>
+    </div>`).join('') || '<p class="meta">조건에 맞는 매체가 없습니다.</p>';
+  document.querySelectorAll('.card').forEach(el => {
+    el.addEventListener('click', () => openDetail(el.dataset.id));
+  });
+}
+
+function openDetail(id) {
+  const m = MEDIA.find(x => x.media_id === id);
+  if (!m) return;
+  const priceRows = (m.가격 || []).map(p => `
+    <tr>
+      <td>${esc(p['항목'])}</td>
+      <td>${esc(p['구분'])}</td>
+      <td>${won(p['금액_최소'])}</td>
+      <td>${won(p['금액_최대'])}</td>
+    </tr>`).join('');
+  $('detailBody').innerHTML = `
+    <h2 style="font-size:17px;margin:0 0 8px">${esc(m.매체명)}</h2>
+    <div class="meta">${esc(m.지역)} · ${esc(m.위치)}</div>
+    <table style="margin:12px 0">
+      <tr><th>매체 종류</th><td>${esc(m.매체종류)}</td></tr>
+      <tr><th>소재</th><td>${esc(m.소재)}</td></tr>
+      <tr><th>운영 조건</th><td>${esc(m.운영조건)}</td></tr>
+      <tr><th>총 수량</th><td>${esc(m.총수량)}</td></tr>
+      <tr><th>비고</th><td>${esc(m.비고)}</td></tr>
+      <tr><th>검토 상태</th><td>${esc(m.검토상태)}</td></tr>
+    </table>
+    <h3 style="font-size:15px">가격 (VAT 별도)</h3>
+    <table>
+      <tr><th>항목</th><th>구분</th><th>최소</th><th>최대</th></tr>
+      ${priceRows || '<tr><td colspan="4">가격 정보 없음</td></tr>'}
+    </table>`;
+  $('list').style.display = 'none';
+  $('detail').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+$('backBtn').addEventListener('click', () => {
+  $('detail').style.display = 'none';
+  $('list').style.display = 'block';
+});
+$('searchBtn').addEventListener('click', runSearch);
+$('kw').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
+
+window.addEventListener('load', initAuth);
+</script>
+</body>
+</html>
