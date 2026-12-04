@@ -6,13 +6,18 @@
 <title>옥외매체 바잉</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
+  @font-face { font-family:'Pretendard'; font-weight:400; src:url('fonts/Pretendard-Regular.woff') format('woff'); font-display:swap; }
+  @font-face { font-family:'Pretendard'; font-weight:500; src:url('fonts/Pretendard-Medium.woff') format('woff'); font-display:swap; }
+  @font-face { font-family:'Pretendard'; font-weight:600; src:url('fonts/Pretendard-SemiBold.woff') format('woff'); font-display:swap; }
+  @font-face { font-family:'Pretendard'; font-weight:700; src:url('fonts/Pretendard-Bold.woff') format('woff'); font-display:swap; }
+  @font-face { font-family:'Pretendard'; font-weight:900; src:url('fonts/Pretendard-Black.woff') format('woff'); font-display:swap; }
   :root { --bg:#f7f7f8; --card:#fff; --text:#1d1d1f; --muted:#6b6b72; --line:#e3e3e8; --accent:#2f6fed; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg:#16161a; --card:#202026; --text:#f2f2f5; --muted:#9a9aa5; --line:#33333b; --accent:#6d97ff; }
   }
   :root[data-theme="dark"] { --bg:#16161a; --card:#202026; --text:#f2f2f5; --muted:#9a9aa5; --line:#33333b; --accent:#6d97ff; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: "Malgun Gothic", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  body { margin:0; font-family: Pretendard, "Malgun Gothic", system-ui, sans-serif; background:var(--bg); color:var(--text); }
   header { padding:16px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:1; }
   h1 { font-size:18px; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .filters { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
@@ -40,6 +45,15 @@
   .field span { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
   .field input, .field select, .field textarea { width:100%; }
   #editor { max-width:720px; }
+  #preview { display:none; }
+  .pv-label { font-size:13px; color:var(--muted); margin:14px 0 6px; }
+  .pv-box { position:relative; width:100%; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#fff; }
+  .pv-slide { position:absolute; left:0; top:0; width:960px; height:540px; transform-origin:0 0; background:#fff; overflow:hidden; color:#1d1d1f; font-family:Pretendard, sans-serif; }
+  .pv-text, .pv-img { position:absolute; }
+  .pv-text { overflow:hidden; line-height:1.35; }
+  .pv-table { border-collapse:collapse; table-layout:fixed; }
+  .pv-table th, .pv-table td { border:0.75px solid #ccc; padding:1px 5px; line-height:1.3; vertical-align:middle; text-align:left; color:#1d1d1f; font-weight:400; }
+  .pv-table th { background:#EEF2F7; font-weight:700; }
   @media (max-width: 480px) { main { padding:12px; } }
 </style>
 </head>
@@ -69,8 +83,18 @@
       <div><b>제안 바구니</b> <span id="basketCount" class="meta">0개 담김</span></div>
       <ol id="basketItems" class="basket-list"></ol>
       <input id="advertiser" placeholder="광고주명 (표지에 표시, 선택)">
-      <button id="makeProposalBtn" disabled>제안서 만들기 (.pptx)</button>
+      <button id="previewBtn" disabled>제안서 미리보기</button>
     </div>
+  </section>
+
+  <section id="preview">
+    <button class="back" id="previewBackBtn">← 제안 바구니로</button>
+    <div class="basket-box">
+      <div><b>제안서 미리보기</b> <span id="previewCount" class="meta"></span></div>
+      <p class="meta">화면에서 확인한 뒤 PPT로 받으세요. 글꼴은 Pretendard로 적용됩니다.</p>
+      <button id="downloadPptBtn">PPT 다운로드 (.pptx)</button>
+    </div>
+    <div id="previewSlides"></div>
   </section>
 
   <section id="list">
@@ -301,6 +325,7 @@ window.addEventListener('load', initAuth);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="proposal.js"></script>
+<script src="preview.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>
