@@ -11,41 +11,76 @@
   @font-face { font-family:'Pretendard'; font-weight:600; src:url('fonts/Pretendard-SemiBold.woff') format('woff'); font-display:swap; }
   @font-face { font-family:'Pretendard'; font-weight:700; src:url('fonts/Pretendard-Bold.woff') format('woff'); font-display:swap; }
   @font-face { font-family:'Pretendard'; font-weight:900; src:url('fonts/Pretendard-Black.woff') format('woff'); font-display:swap; }
-  :root { --bg:#f7f7f8; --card:#fff; --text:#1d1d1f; --muted:#6b6b72; --line:#e3e3e8; --accent:#2f6fed; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#16161a; --card:#202026; --text:#f2f2f5; --muted:#9a9aa5; --line:#33333b; --accent:#6d97ff; }
-  }
-  :root[data-theme="dark"] { --bg:#16161a; --card:#202026; --text:#f2f2f5; --muted:#9a9aa5; --line:#33333b; --accent:#6d97ff; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: Pretendard, "Malgun Gothic", system-ui, sans-serif; background:var(--bg); color:var(--text); }
-  header { padding:16px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:1; }
-  h1 { font-size:18px; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .filters { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
-  input, select, button { font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--text); width:100%; }
-  button { background:var(--accent); color:#fff; border:none; cursor:pointer; width:auto; padding:8px 12px; }
-  main { padding:16px; }
-  .count { color:var(--muted); font-size:13px; margin-bottom:8px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; cursor:pointer; }
-  .card b { font-size:15px; }
-  .meta { color:var(--muted); font-size:13px; margin-top:4px; line-height:1.5; }
-  .badge { display:inline-block; font-size:11px; padding:2px 6px; border-radius:4px; background:var(--line); color:var(--muted); margin-left:4px; }
-  #detail, #login { display:none; }
-  #login { padding:24px; text-align:center; }
-  .back { background:transparent; color:var(--accent); padding:0; margin-bottom:10px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  td, th { border-bottom:1px solid var(--line); padding:6px; text-align:left; vertical-align:top; }
-  .error { color:#d33; font-size:13px; }
-  .basket-box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+
+  :root { --bg:#f4f5f7; --card:#ffffff; --text:#1d1d1f; --muted:#7a7a80; --line:#e6e6ea; --accent:#ffc400; --accent-soft:#fff4cc; --danger:#e5484d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Pretendard, "Malgun Gothic", system-ui, sans-serif; background:var(--bg); color:var(--text); font-size:14px; }
+  input, select, textarea, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--text); }
+  input, select, textarea { width:100%; }
+  button { background:var(--accent); color:var(--text); border:none; cursor:pointer; width:auto; padding:8px 14px; font-weight:600; border-radius:6px; }
+  button:disabled { opacity:.4; cursor:default; }
+  button { white-space:nowrap; }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); font-weight:500; }
+  button.danger { background:var(--danger); color:#fff; }
+  button.link { background:transparent; color:#b07a00; padding:0; font-weight:600; }
+
+  /* 레이아웃 */
+  .app { display:flex; min-height:100vh; }
+  .side { width:200px; background:var(--card); border-right:1px solid var(--line); padding:20px 14px; display:flex; flex-direction:column; flex-shrink:0; }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:800; font-size:17px; margin:0 6px 24px; }
+  .logo { width:22px; height:22px; border-radius:6px; background:var(--accent); display:inline-block; }
+  .nav { display:flex; flex-direction:column; gap:4px; }
+  .nav-btn { width:100%; text-align:left; background:transparent; color:var(--text); font-weight:500; padding:10px 12px; }
+  .nav-btn.active { background:var(--accent-soft); font-weight:700; }
+  .nav-btn:hover { background:#f2f2f5; }
+  .side-foot { margin-top:auto; }
+  .main { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px; position:sticky; top:0; z-index:2; }
+  .search { display:flex; gap:8px; width:360px; max-width:100%; }
+  .who { color:var(--muted); font-size:13px; white-space:nowrap; }
+  .content { padding:24px; }
+  .page-title { font-size:20px; margin:0 0 16px; }
+
+  /* 카드·박스 */
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; }
+  .basket-box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
   .basket-box input { margin:8px 0; }
   .basket-list { margin:6px 0; padding-left:18px; font-size:13px; }
-  .pickwrap { font-size:13px; margin-top:6px; }
-  button:disabled { opacity:.4; cursor:default; }
-  .rm { background:transparent; color:var(--accent); padding:0 4px; width:auto; font-size:12px; }
+  .meta { color:var(--muted); font-size:13px; margin-top:4px; line-height:1.5; }
+  .badge { display:inline-block; font-size:11px; padding:2px 6px; border-radius:4px; background:var(--line); color:var(--muted); margin-left:4px; }
+  .error { color:#d33; font-size:13px; }
+  .back { background:transparent; color:#b07a00; padding:0; margin-bottom:12px; font-weight:600; }
+  #login { display:none; padding:24px; text-align:center; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  #basket, #importSec, #preview, #detail, #editor { display:none; }
+  #editor { max-width:720px; }
+
+  /* 목록 */
+  .filters { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:12px; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin:8px 0 10px; }
+  .count { color:var(--muted); font-size:13px; }
+  .mtable { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:13px; }
+  .mtable th, .mtable td { padding:10px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+  .mtable thead th { background:#fafafb; color:var(--muted); font-weight:600; }
+  .mtable tbody tr:hover { background:#fffdf3; }
+  .mtable input[type=checkbox] { width:16px; height:16px; accent-color:var(--accent); }
+  .pick-lbl { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--muted); white-space:nowrap; }
+  .pick-lbl input { width:auto; }
+  .pager { display:flex; justify-content:center; gap:6px; margin-top:14px; flex-wrap:wrap; }
+  .pg { background:var(--card); color:var(--text); border:1px solid var(--line); min-width:34px; padding:6px 10px; }
+  .pg.on { background:var(--accent); border-color:var(--accent); font-weight:700; }
+
+  /* 편집·상세 */
+  .rm { background:transparent; color:#b07a00; padding:0 4px; font-size:12px; }
   .field { display:block; margin-bottom:10px; }
   .field span { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
-  .field input, .field select, .field textarea { width:100%; }
-  #editor { max-width:720px; }
-  #preview { display:none; }
+  table.kv { width:100%; border-collapse:collapse; font-size:13px; }
+  table.kv td, table.kv th { border-bottom:1px solid var(--line); padding:6px; text-align:left; vertical-align:top; }
+
+  /* 사진 */
+  .photo-row { display:flex; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
+  .photo-thumb { width:72px; height:54px; object-fit:cover; background:#eee; border-radius:4px; flex-shrink:0; }
+
+  /* 제안서 미리보기 */
   .pv-label { font-size:13px; color:var(--muted); margin:14px 0 6px; }
   .pv-box { position:relative; width:100%; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#fff; }
   .pv-slide { position:absolute; left:0; top:0; width:960px; height:540px; transform-origin:0 0; background:#fff; overflow:hidden; color:#1d1d1f; font-family:Pretendard, sans-serif; }
@@ -54,79 +89,121 @@
   .pv-table { border-collapse:collapse; table-layout:fixed; }
   .pv-table th, .pv-table td { border:0.75px solid #ccc; padding:1px 5px; line-height:1.3; vertical-align:middle; text-align:left; color:#1d1d1f; font-weight:400; }
   .pv-table th { background:#EEF2F7; font-weight:700; }
-  @media (max-width: 480px) { main { padding:12px; } }
+
+  @media (max-width: 860px) {
+    .app { flex-direction:column; }
+    .side { width:100%; flex-direction:row; flex-wrap:wrap; align-items:center; padding:12px; }
+    .brand { margin:0 12px 0 0; }
+    .nav { flex-direction:row; flex-wrap:wrap; }
+    .side-foot { margin-left:auto; margin-top:0; }
+    .search { width:100%; }
+    .content { padding:14px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>옥외매체 바잉 <span><button id="newBtn">+ 매체 등록</button> <button id="importOpenBtn">PPT 가져오기</button> <button id="logoutBtn" style="display:none">로그아웃</button></span></h1>
-  <div class="filters">
-    <input id="kw" placeholder="매체명·위치·비고 검색">
-    <select id="region"><option value="">지역 전체</option></select>
-    <input id="kind" placeholder="매체 종류 (예: PSD)">
-    <select id="material"><option value="">소재 전체</option></select>
-    <input id="minPrice" type="number" placeholder="월 광고료 최소(원)">
-    <input id="maxPrice" type="number" placeholder="월 광고료 최대(원)">
-    <button id="searchBtn">검색</button>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo"></span>옥외매체</div>
+    <nav class="nav">
+      <button class="nav-btn active" id="navList" data-view="list">매체 리스트</button>
+      <button class="nav-btn" id="newBtn">+ 매체 등록</button>
+      <button class="nav-btn" id="importOpenBtn">PPT 가져오기</button>
+      <button class="nav-btn" id="navBasket" data-view="basket">제안 바구니</button>
+    </nav>
+    <div class="side-foot">
+      <button class="ghost" id="logoutBtn" style="display:none">로그아웃</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search">
+        <input id="kw" placeholder="매체명·위치·비고 검색">
+        <button id="searchBtn">검색</button>
+      </div>
+      <div class="who" id="who">로그인 필요</div>
+    </header>
+
+    <div class="content">
+      <section id="login">
+        <p>구글 계정으로 로그인하면 시트 데이터를 불러옵니다.</p>
+        <button id="loginBtn">구글 계정으로 로그인</button>
+        <p class="error" id="loginError"></p>
+      </section>
+
+      <section id="list">
+        <h2 class="page-title">매체 리스트</h2>
+        <div class="filters">
+          <select id="region"><option value="">지역 전체</option></select>
+          <input id="kind" placeholder="매체 종류 (예: PSD)">
+          <select id="material"><option value="">소재 전체</option></select>
+          <input id="minPrice" type="number" placeholder="월 광고료 최소(원)">
+          <input id="maxPrice" type="number" placeholder="월 광고료 최대(원)">
+        </div>
+        <div class="toolbar">
+          <span class="count" id="count">로그인 후 데이터를 불러옵니다.</span>
+          <button class="danger" id="deleteSelBtn" disabled>선택 삭제 (0)</button>
+        </div>
+        <table class="mtable">
+          <thead>
+            <tr>
+              <th style="width:40px"><input type="checkbox" id="chkAll" title="이 페이지 전체 선택"></th>
+              <th>매체명</th><th>지역</th><th>위치</th><th>매체 종류</th><th>소재</th>
+              <th>월 광고료 (최소)</th><th>사진</th><th>제안</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+        <div class="pager" id="pager"></div>
+      </section>
+
+      <section id="basket">
+        <div class="basket-box">
+          <div><b>제안 바구니</b> <span id="basketCount" class="meta">0개 담김</span></div>
+          <ol id="basketItems" class="basket-list"></ol>
+          <input id="advertiser" placeholder="광고주명 (표지에 표시, 선택)">
+          <button id="previewBtn" disabled>제안서 미리보기</button>
+        </div>
+      </section>
+
+      <section id="importSec">
+        <button class="back" id="importBackBtn">← 목록으로</button>
+        <div class="basket-box">
+          <b>PPT로 매체 가져오기</b>
+          <p class="meta">표(지역·위치·매체 종류 등)가 있는 슬라이드를 매체로 읽습니다. 체크한 매체만 시트에 등록되며, 검토상태는 '자동추출'이 됩니다.</p>
+          <input type="file" id="importFile" accept=".pptx">
+          <p class="meta" id="importMsg"></p>
+        </div>
+        <div id="importList"></div>
+        <button id="importRunBtn" style="display:none">체크한 매체 등록</button>
+      </section>
+
+      <section id="preview">
+        <button class="back" id="previewBackBtn">← 제안 바구니로</button>
+        <div class="basket-box">
+          <div><b>제안서 미리보기</b> <span id="previewCount" class="meta"></span></div>
+          <p class="meta">화면에서 확인한 뒤 PPT로 받으세요. 글꼴은 Pretendard로 적용됩니다.</p>
+          <button id="downloadPptBtn">PPT 다운로드 (.pptx)</button>
+        </div>
+        <div id="previewSlides"></div>
+      </section>
+
+      <section id="editor">
+        <h2 id="editorTitle" style="font-size:18px;margin:0 0 12px"></h2>
+        <form id="editorForm" onsubmit="return false"></form>
+        <p class="error" id="editMsg"></p>
+        <button id="saveBtn">저장</button>
+        <button id="cancelBtn" class="ghost">취소</button>
+      </section>
+
+      <section id="detail">
+        <button class="back" id="backBtn">← 목록으로</button>
+        <div id="detailBody"></div>
+      </section>
+    </div>
   </div>
-</header>
-
-<main>
-  <section id="login">
-    <p>구글 계정으로 로그인하면 시트 데이터를 불러옵니다.</p>
-    <button id="loginBtn">구글 계정으로 로그인</button>
-    <p class="error" id="loginError"></p>
-  </section>
-
-  <section id="basket">
-    <div class="basket-box">
-      <div><b>제안 바구니</b> <span id="basketCount" class="meta">0개 담김</span></div>
-      <ol id="basketItems" class="basket-list"></ol>
-      <input id="advertiser" placeholder="광고주명 (표지에 표시, 선택)">
-      <button id="previewBtn" disabled>제안서 미리보기</button>
-    </div>
-  </section>
-
-  <section id="importSec" style="display:none">
-    <button class="back" id="importBackBtn">← 목록으로</button>
-    <div class="basket-box">
-      <b>PPT로 매체 가져오기</b>
-      <p class="meta">표(지역·위치·매체 종류 등)가 있는 슬라이드를 매체로 읽습니다. 체크한 매체만 시트에 등록되며, 검토상태는 '자동추출'이 됩니다.</p>
-      <input type="file" id="importFile" accept=".pptx">
-      <p class="meta" id="importMsg"></p>
-    </div>
-    <div id="importList"></div>
-    <button id="importRunBtn" style="display:none">체크한 매체 등록</button>
-  </section>
-
-  <section id="preview">
-    <button class="back" id="previewBackBtn">← 제안 바구니로</button>
-    <div class="basket-box">
-      <div><b>제안서 미리보기</b> <span id="previewCount" class="meta"></span></div>
-      <p class="meta">화면에서 확인한 뒤 PPT로 받으세요. 글꼴은 Pretendard로 적용됩니다.</p>
-      <button id="downloadPptBtn">PPT 다운로드 (.pptx)</button>
-    </div>
-    <div id="previewSlides"></div>
-  </section>
-
-  <section id="list">
-    <div class="count" id="count">로그인 후 데이터를 불러옵니다.</div>
-    <div id="results"></div>
-  </section>
-
-  <section id="editor" style="display:none">
-    <h2 id="editorTitle" style="font-size:17px;margin:0 0 12px"></h2>
-    <form id="editorForm" onsubmit="return false"></form>
-    <p class="error" id="editMsg"></p>
-    <button id="saveBtn">저장</button>
-    <button id="cancelBtn" style="background:transparent;color:var(--accent);">취소</button>
-  </section>
-
-  <section id="detail">
-    <button class="back" id="backBtn">← 목록으로</button>
-    <div id="detailBody"></div>
-  </section>
-</main>
+</div>
 
 <script>
 /* ==== 설정 ==== */
@@ -137,15 +214,27 @@ const CLIENT_ID = '206471262725-1fojst8nealrg8n2hv7tcd4tnscit8jk.apps.googleuser
 const SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
 const TAB_MEDIA = '매체';
 const TAB_PRICE = '가격';
+const PAGE_SIZE = 10;
 
 /* ==== 상태 ==== */
 let accessToken = null;
 let tokenClient = null;
 let MEDIA = [];          // 매체 목록 (가격 포함)
+let CUR_PAGE = 1;        // 목록 현재 페이지
+const DEL_SEL = new Set();   // 삭제 체크된 media_id
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won = n => (n == null || n === '') ? '-' : Number(n).toLocaleString('ko-KR') + '원';
+
+/* ==== 화면 전환 (왼쪽 메뉴) ==== */
+const VIEWS = ['list', 'basket', 'importSec', 'preview', 'editor', 'detail'];
+function showOnly(id) {
+  VIEWS.forEach(v => { $(v).style.display = v === id ? 'block' : 'none'; });
+  $('login').style.display = accessToken ? 'none' : 'block';
+  document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+  window.scrollTo(0, 0);
+}
 
 /* ==== 인증 ==== */
 function initAuth() {
@@ -162,6 +251,7 @@ function initAuth() {
       accessToken = resp.access_token;
       $('login').style.display = 'none';
       $('logoutBtn').style.display = 'inline-block';
+      $('who').textContent = '구글 계정 연결됨';
       loadData();
     }
   });
@@ -177,10 +267,13 @@ $('logoutBtn').addEventListener('click', () => {
   if (accessToken && google.accounts) google.accounts.oauth2.revoke(accessToken, () => {});
   accessToken = null;
   MEDIA = [];
+  DEL_SEL.clear();
   $('results').innerHTML = '';
   $('count').textContent = '';
   $('logoutBtn').style.display = 'none';
+  $('who').textContent = '로그인 필요';
   $('login').style.display = 'block';
+  updateDelCount();
 });
 
 function showLoginError(msg) { $('loginError').textContent = msg; }
@@ -248,7 +341,7 @@ function fillFilterOptions() {
   $('material').innerHTML = '<option value="">소재 전체</option>' + uniq('소재').map(v => `<option>${esc(v)}</option>`).join('');
 }
 
-/* ==== 검색 ==== */
+/* ==== 검색 · 목록 ==== */
 function filterMedia() {
   const kw = $('kw').value.toLowerCase().trim();
   const region = $('region').value;
@@ -270,30 +363,121 @@ function filterMedia() {
 
 function runSearch() {
   if (!MEDIA.length && !accessToken) return;
+  CUR_PAGE = 1;
   renderList(filterMedia());
 }
 
 function renderList(rows) {
-  $('count').textContent = rows.length + '건';
-  $('results').innerHTML = rows.map(m => `
-    <div class="card" data-id="${esc(m.media_id)}">
-      <b>${esc(m.매체명 || '(이름 없음)')}</b>
-      ${m.검토상태 && m.검토상태 !== '검토완료' ? '<span class="badge">검토 전</span>' : ''}
-      <div class="meta">
-        ${esc(m.지역)} · ${esc(m.위치)}<br>
-        ${esc(m.매체종류)} · ${esc(m.소재)}<br>
-        월 광고료 최소 ${won(m.월광고료_최소)}
-      </div>
-      <div class="pickwrap"><label><input type="checkbox" class="pick" data-id="${esc(m.media_id)}" ${BASKET.has(m.media_id) ? 'checked' : ''}> 제안에 담기</label></div>
-    </div>`).join('') || '<p class="meta">조건에 맞는 매체가 없습니다.</p>';
-  document.querySelectorAll('.card').forEach(el => {
-    el.addEventListener('click', () => openDetail(el.dataset.id));
-  });
-  // 체크박스 영역을 누르면 상세 화면이 열리지 않도록 막고, 바구니에 담기/빼기
-  document.querySelectorAll('.pickwrap').forEach(el => el.addEventListener('click', e => e.stopPropagation()));
-  document.querySelectorAll('.pick').forEach(cb => cb.addEventListener('change', () => toggleBasket(cb.dataset.id, cb.checked)));
+  $('count').textContent = `총 ${rows.length}건`;
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (CUR_PAGE > pages) CUR_PAGE = pages;
+  const start = (CUR_PAGE - 1) * PAGE_SIZE;
+  const pageRows = rows.slice(start, start + PAGE_SIZE);
+
+  $('results').innerHTML = pageRows.map(m => `
+    <tr>
+      <td><input type="checkbox" class="del-chk" data-id="${esc(m.media_id)}" ${DEL_SEL.has(m.media_id) ? 'checked' : ''}></td>
+      <td><b>${esc(m.매체명 || '(이름 없음)')}</b>${m.검토상태 && m.검토상태 !== '검토완료' ? '<span class="badge">검토 전</span>' : ''}</td>
+      <td>${esc(m.지역)}</td>
+      <td>${esc(m.위치)}</td>
+      <td>${esc(m.매체종류)}</td>
+      <td>${esc(m.소재)}</td>
+      <td>${won(m.월광고료_최소)}</td>
+      <td>${(m.사진행 || []).length}장</td>
+      <td><label class="pick-lbl"><input type="checkbox" class="pick" data-id="${esc(m.media_id)}" ${BASKET.has(m.media_id) ? 'checked' : ''}> 담기</label></td>
+      <td><button class="ghost view-btn" data-id="${esc(m.media_id)}">보기</button></td>
+    </tr>`).join('') || '<tr><td colspan="10" class="meta">조건에 맞는 매체가 없습니다.</td></tr>';
+
+  $('results').querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.id)));
+  $('results').querySelectorAll('.del-chk').forEach(cb => cb.addEventListener('change', () => {
+    if (cb.checked) DEL_SEL.add(cb.dataset.id); else DEL_SEL.delete(cb.dataset.id);
+    updateDelCount();
+  }));
+  $('results').querySelectorAll('.pick').forEach(cb => cb.addEventListener('change', () => toggleBasket(cb.dataset.id, cb.checked)));
+  $('chkAll').checked = pageRows.length > 0 && pageRows.every(m => DEL_SEL.has(m.media_id));
+  renderPager(pages);
+  updateDelCount();
 }
 
+function renderPager(pages) {
+  $('pager').innerHTML = Array.from({ length: pages }, (_, i) => i + 1)
+    .map(p => `<button class="pg ${p === CUR_PAGE ? 'on' : ''}" data-p="${p}">${p}</button>`).join('');
+  $('pager').querySelectorAll('.pg').forEach(b => b.addEventListener('click', () => {
+    CUR_PAGE = Number(b.dataset.p);
+    renderList(filterMedia());
+  }));
+}
+
+/* ==== 선택 삭제 ==== */
+function updateDelCount() {
+  $('deleteSelBtn').textContent = `선택 삭제 (${DEL_SEL.size})`;
+  $('deleteSelBtn').disabled = DEL_SEL.size === 0;
+}
+
+$('chkAll').addEventListener('change', e => {
+  document.querySelectorAll('.del-chk').forEach(cb => {
+    cb.checked = e.target.checked;
+    if (cb.checked) DEL_SEL.add(cb.dataset.id); else DEL_SEL.delete(cb.dataset.id);
+  });
+  updateDelCount();
+});
+
+// 시트의 매체 행과 연결된 사진 행을 실제로 삭제합니다 (드라이브 원본 파일은 남김)
+async function deleteMediaRows(items) {
+  const meta = await sheetsRequest(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}?fields=sheets.properties(sheetId,title)`, {});
+  const sheetIdOf = title => {
+    const s = meta.sheets.find(x => x.properties.title === title);
+    if (!s) throw new Error(`'${title}' 탭을 찾지 못했습니다.`);
+    return s.properties.sheetId;
+  };
+  const del = (sheetId, rowNo) => ({
+    deleteDimension: { range: { sheetId, dimension: 'ROWS', startIndex: rowNo - 1, endIndex: rowNo } }
+  });
+  // 아래 행부터 지워야 위쪽 행 번호가 밀리지 않습니다
+  const mediaRows = items.map(m => m._row).sort((a, b) => b - a);
+  const photoRows = items.reduce((acc, m) => acc.concat((m.사진행 || []).map(p => p._row)), []).sort((a, b) => b - a);
+  const requests = [
+    ...mediaRows.map(r => del(sheetIdOf(TAB_MEDIA), r)),
+    ...photoRows.map(r => del(sheetIdOf(TAB_PHOTO), r))
+  ];
+  if (requests.length) {
+    await sheetsRequest(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}:batchUpdate`, {
+      method: 'POST',
+      body: JSON.stringify({ requests })
+    });
+  }
+  return { mediaCount: mediaRows.length, photoCount: photoRows.length };
+}
+
+$('deleteSelBtn').addEventListener('click', async () => {
+  const items = MEDIA.filter(m => DEL_SEL.has(m.media_id));
+  if (!items.length) return;
+  const list = items.slice(0, 20).map(m => `· ${m.media_id}  ${m.매체명 || '(이름 없음)'}`).join('\n')
+    + (items.length > 20 ? `\n... 외 ${items.length - 20}개` : '');
+  const photoTotal = items.reduce((acc, m) => acc + (m.사진행 || []).length, 0);
+  const ok = confirm(
+    `선택한 매체 ${items.length}개를 시트에서 완전히 삭제합니다.\n` +
+    `연결된 사진 목록 ${photoTotal}건도 함께 삭제됩니다. (드라이브의 원본 파일은 남습니다)\n` +
+    `이 작업은 되돌릴 수 없습니다.\n\n${list}\n\n삭제할까요?`
+  );
+  if (!ok) return;
+
+  $('deleteSelBtn').disabled = true;
+  try {
+    await deleteMediaRows(items);
+  } catch (e) {
+    alert('삭제 실패: ' + e.message + '\n(일부만 삭제되었을 수 있으니 목록을 다시 확인해 주세요.)');
+    $('deleteSelBtn').disabled = false;
+    await loadData();
+    return;
+  }
+  items.forEach(m => BASKET.delete(m.media_id));
+  DEL_SEL.clear();
+  await loadData();
+  alert(`${items.length}개 매체를 삭제했습니다.`);
+});
+
+/* ==== 상세 ==== */
 function openDetail(id) {
   const m = MEDIA.find(x => x.media_id === id);
   if (!m) return;
@@ -305,9 +489,9 @@ function openDetail(id) {
       <td>${won(p['금액_최대'])}</td>
     </tr>`).join('');
   $('detailBody').innerHTML = `
-    <h2 style="font-size:17px;margin:0 0 8px">${esc(m.매체명)}</h2>
+    <h2 style="font-size:18px;margin:0 0 8px">${esc(m.매체명)}</h2>
     <div class="meta">${esc(m.지역)} · ${esc(m.위치)}</div>
-    <table style="margin:12px 0">
+    <table class="kv" style="margin:12px 0">
       <tr><th>매체 종류</th><td>${esc(m.매체종류)}</td></tr>
       <tr><th>소재</th><td>${esc(m.소재)}</td></tr>
       <tr><th>운영 조건</th><td>${esc(m.운영조건)}</td></tr>
@@ -316,25 +500,25 @@ function openDetail(id) {
       <tr><th>검토 상태</th><td>${esc(m.검토상태)}</td></tr>
     </table>
     <h3 style="font-size:15px">가격 (VAT 별도)</h3>
-    <table>
+    <table class="kv">
       <tr><th>항목</th><th>구분</th><th>최소</th><th>최대</th></tr>
       ${priceRows || '<tr><td colspan="4">가격 정보 없음</td></tr>'}
     </table>`;
   $('detailBody').insertAdjacentHTML('afterbegin', `<button id="editBtn" data-id="${esc(m.media_id)}" style="margin-bottom:10px">정보 수정</button>`);
   $('detailBody').insertAdjacentHTML('beforeend', '<div id="photoBox"></div>');
   renderPhotoSection(m.media_id);
-  $('list').style.display = 'none';
-  $('basket').style.display = 'none';
-  $('detail').style.display = 'block';
-  window.scrollTo(0, 0);
+  showOnly('detail');
 }
 
-$('backBtn').addEventListener('click', () => {
-  $('detail').style.display = 'none';
-  $('list').style.display = 'block';
+$('backBtn').addEventListener('click', () => showOnly('list'));
+$('navList').addEventListener('click', () => showOnly('list'));
+$('navBasket').addEventListener('click', () => showOnly('basket'));
+$('searchBtn').addEventListener('click', () => { showOnly('list'); runSearch(); });
+$('kw').addEventListener('keydown', e => { if (e.key === 'Enter') { showOnly('list'); runSearch(); } });
+['region', 'kind', 'material', 'minPrice', 'maxPrice'].forEach(id => {
+  $(id).addEventListener('change', runSearch);
+  $(id).addEventListener('input', runSearch);
 });
-$('searchBtn').addEventListener('click', runSearch);
-$('kw').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
 
 window.addEventListener('load', initAuth);
 </script>
