@@ -36,12 +36,16 @@
   .pickwrap { font-size:13px; margin-top:6px; }
   button:disabled { opacity:.4; cursor:default; }
   .rm { background:transparent; color:var(--accent); padding:0 4px; width:auto; font-size:12px; }
+  .field { display:block; margin-bottom:10px; }
+  .field span { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  .field input, .field select, .field textarea { width:100%; }
+  #editor { max-width:720px; }
   @media (max-width: 480px) { main { padding:12px; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>옥외매체 바잉 <button id="logoutBtn" style="display:none">로그아웃</button></h1>
+  <h1>옥외매체 바잉 <span><button id="newBtn">+ 매체 등록</button> <button id="logoutBtn" style="display:none">로그아웃</button></span></h1>
   <div class="filters">
     <input id="kw" placeholder="매체명·위치·비고 검색">
     <select id="region"><option value="">지역 전체</option></select>
@@ -74,6 +78,14 @@
     <div id="results"></div>
   </section>
 
+  <section id="editor" style="display:none">
+    <h2 id="editorTitle" style="font-size:17px;margin:0 0 12px"></h2>
+    <form id="editorForm" onsubmit="return false"></form>
+    <p class="error" id="editMsg"></p>
+    <button id="saveBtn">저장</button>
+    <button id="cancelBtn" style="background:transparent;color:var(--accent);">취소</button>
+  </section>
+
   <section id="detail">
     <button class="back" id="backBtn">← 목록으로</button>
     <div id="detailBody"></div>
@@ -86,7 +98,7 @@
 const SPREADSHEET_ID = '1eiTmBKcFPPT1Tn5JR5TvXA_lNdr56Kaf_WwIP3X0d5o';
 // 2) OAuth 클라이언트 ID: Google Cloud Console에서 발급 (아래 안내 참고)
 const CLIENT_ID = '206471262725-1fojst8nealrg8n2hv7tcd4tnscit8jk.apps.googleusercontent.com';
-const SCOPES = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+const SCOPES = 'https://www.googleapis.com/auth/spreadsheets';
 const TAB_MEDIA = '매체';
 const TAB_PRICE = '가격';
 
@@ -150,9 +162,10 @@ async function readTab(tab) {
   if (!values.length) return [];
   const header = values.shift();
   return values
-    .filter(row => row.some(c => c !== '' && c != null))
-    .map(row => {
-      const o = {};
+    .map((row, i) => ({ row, rowNo: i + 2 }))          // 시트의 실제 행 번호 (헤더가 1행)
+    .filter(x => x.row.some(c => c !== '' && c != null))
+    .map(({ row, rowNo }) => {
+      const o = { _row: rowNo };
       header.forEach((h, i) => (o[h] = row[i] == null ? '' : row[i]));
       return o;
     });
@@ -180,7 +193,9 @@ async function loadData() {
         비고: m['비고'],
         검토상태: m['검토상태'],
         월광고료_최소: monthly.length ? Math.min.apply(null, monthly) : null,
-        가격: pr
+        가격: pr,
+        _row: m._row,
+        _raw: m
       };
     });
     fillFilterOptions();
@@ -268,7 +283,9 @@ function openDetail(id) {
       <tr><th>항목</th><th>구분</th><th>최소</th><th>최대</th></tr>
       ${priceRows || '<tr><td colspan="4">가격 정보 없음</td></tr>'}
     </table>`;
+  $('detailBody').insertAdjacentHTML('afterbegin', `<button id="editBtn" data-id="${esc(m.media_id)}" style="margin-bottom:10px">정보 수정</button>`);
   $('list').style.display = 'none';
+  $('basket').style.display = 'none';
   $('detail').style.display = 'block';
   window.scrollTo(0, 0);
 }
@@ -284,5 +301,6 @@ window.addEventListener('load', initAuth);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="proposal.js"></script>
+<script src="editor.js"></script>
 </body>
 </html>
