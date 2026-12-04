@@ -30,6 +30,12 @@
   table { width:100%; border-collapse:collapse; font-size:13px; }
   td, th { border-bottom:1px solid var(--line); padding:6px; text-align:left; vertical-align:top; }
   .error { color:#d33; font-size:13px; }
+  .basket-box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .basket-box input { margin:8px 0; }
+  .basket-list { margin:6px 0; padding-left:18px; font-size:13px; }
+  .pickwrap { font-size:13px; margin-top:6px; }
+  button:disabled { opacity:.4; cursor:default; }
+  .rm { background:transparent; color:var(--accent); padding:0 4px; width:auto; font-size:12px; }
   @media (max-width: 480px) { main { padding:12px; } }
 </style>
 </head>
@@ -52,6 +58,15 @@
     <p>구글 계정으로 로그인하면 시트 데이터를 불러옵니다.</p>
     <button id="loginBtn">구글 계정으로 로그인</button>
     <p class="error" id="loginError"></p>
+  </section>
+
+  <section id="basket">
+    <div class="basket-box">
+      <div><b>제안 바구니</b> <span id="basketCount" class="meta">0개 담김</span></div>
+      <ol id="basketItems" class="basket-list"></ol>
+      <input id="advertiser" placeholder="광고주명 (표지에 표시, 선택)">
+      <button id="makeProposalBtn" disabled>제안서 만들기 (.pptx)</button>
+    </div>
   </section>
 
   <section id="list">
@@ -158,6 +173,7 @@ async function loadData() {
         지역: m['지역'],
         위치: m['위치'],
         매체종류: m['매체종류'],
+        매체규격: m['매체규격'],
         소재: m['소재'],
         운영조건: m['운영조건'],
         총수량: m['총수량'],
@@ -216,10 +232,14 @@ function renderList(rows) {
         ${esc(m.매체종류)} · ${esc(m.소재)}<br>
         월 광고료 최소 ${won(m.월광고료_최소)}
       </div>
+      <div class="pickwrap"><label><input type="checkbox" class="pick" data-id="${esc(m.media_id)}" ${BASKET.has(m.media_id) ? 'checked' : ''}> 제안에 담기</label></div>
     </div>`).join('') || '<p class="meta">조건에 맞는 매체가 없습니다.</p>';
   document.querySelectorAll('.card').forEach(el => {
     el.addEventListener('click', () => openDetail(el.dataset.id));
   });
+  // 체크박스 영역을 누르면 상세 화면이 열리지 않도록 막고, 바구니에 담기/빼기
+  document.querySelectorAll('.pickwrap').forEach(el => el.addEventListener('click', e => e.stopPropagation()));
+  document.querySelectorAll('.pick').forEach(cb => cb.addEventListener('change', () => toggleBasket(cb.dataset.id, cb.checked)));
 }
 
 function openDetail(id) {
@@ -262,5 +282,7 @@ $('kw').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); }
 
 window.addEventListener('load', initAuth);
 </script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="proposal.js"></script>
 </body>
 </html>
