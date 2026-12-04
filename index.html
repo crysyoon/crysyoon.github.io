@@ -122,7 +122,7 @@
 const SPREADSHEET_ID = '1eiTmBKcFPPT1Tn5JR5TvXA_lNdr56Kaf_WwIP3X0d5o';
 // 2) OAuth 클라이언트 ID: Google Cloud Console에서 발급 (아래 안내 참고)
 const CLIENT_ID = '206471262725-1fojst8nealrg8n2hv7tcd4tnscit8jk.apps.googleusercontent.com';
-const SCOPES = 'https://www.googleapis.com/auth/spreadsheets';
+const SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
 const TAB_MEDIA = '매체';
 const TAB_PRICE = '가격';
 
@@ -222,6 +222,7 @@ async function loadData() {
         _raw: m
       };
     });
+    await loadPhotoRefs();
     fillFilterOptions();
     runSearch();
   } catch (e) {
@@ -308,6 +309,8 @@ function openDetail(id) {
       ${priceRows || '<tr><td colspan="4">가격 정보 없음</td></tr>'}
     </table>`;
   $('detailBody').insertAdjacentHTML('afterbegin', `<button id="editBtn" data-id="${esc(m.media_id)}" style="margin-bottom:10px">정보 수정</button>`);
+  $('detailBody').insertAdjacentHTML('beforeend', '<div id="photoBox"></div>');
+  renderPhotoSection(m.media_id);
   $('list').style.display = 'none';
   $('basket').style.display = 'none';
   $('detail').style.display = 'block';
@@ -326,6 +329,7 @@ window.addEventListener('load', initAuth);
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="proposal.js"></script>
 <script src="preview.js"></script>
+<script src="photo.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>

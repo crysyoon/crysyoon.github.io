@@ -54,9 +54,16 @@ function fitPreview() {
   });
 }
 
-function openPreview() {
+async function openPreview() {
   const items = MEDIA.filter(m => BASKET.has(m.media_id));
   if (!items.length) return;
+  $('previewCount').textContent = '사진 불러오는 중...';
+  showPreview(true);
+  try {
+    await resolvePhotos(items);
+  } catch (e) {
+    alert('사진을 불러오지 못했습니다: ' + e.message);
+  }
   CURRENT_SLIDES = buildSlideSpecs(items, $('advertiser').value.trim());
   $('previewCount').textContent = `매체 ${items.length}개 · 슬라이드 ${CURRENT_SLIDES.length}장`;
   $('previewSlides').innerHTML = CURRENT_SLIDES.map((s, i) => `
