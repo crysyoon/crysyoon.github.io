@@ -64,7 +64,6 @@ async function entryText(zip, name) {
 /* ---- XML 보조 ---- */
 const parseXml = s => new DOMParser().parseFromString(s, 'application/xml');
 const byLocal = (root, local) => Array.from(root.getElementsByTagName('*')).filter(e => e.localName === local);
-const emuToIn = el => (el ? Number(el.getAttribute('cx') || el.getAttribute('y') || 0) : 0);
 
 function resolvePath(base, target) {
   const parts = base.split('/');
@@ -83,9 +82,13 @@ function relMapOf(xml) {
   return map;
 }
 
+// 위치·크기는 반드시 xfrm 바로 아래의 off/ext에서 읽습니다 (cNvPr 안의 extLst "ext"와 혼동 방지)
 function shapeBox(el) {
-  const off = byLocal(el, 'off')[0];
-  const ext = byLocal(el, 'ext')[0];
+  const xfrm = byLocal(el, 'xfrm')[0];
+  if (!xfrm) return null;
+  const kids = Array.from(xfrm.children);
+  const off = kids.find(k => k.localName === 'off');
+  const ext = kids.find(k => k.localName === 'ext');
   if (!off || !ext) return null;
   return {
     x: Number(off.getAttribute('x')) / EMU_PER_IN,
@@ -139,6 +142,7 @@ async function readSlide(zip, slidePath, slideNo) {
   // 3) 사진: 왼쪽 중간 = 위치안내, 오른쪽 = 대표 (위에서 아래 순서)
   const photos = { 대표: [], 위치안내: [] };
   const pics = [];
+  let skipped = 0;
   byLocal(sld, 'pic').forEach(pic => {
     const blip = byLocal(pic, 'blip')[0];
     const box = shapeBox(pic);
@@ -147,7 +151,7 @@ async function readSlide(zip, slidePath, slideNo) {
     if (!target) return;
     const mediaPath = resolvePath(slidePath, target);
     const ext = (mediaPath.split('.').pop() || '').toLowerCase();
-    if (!IMAGE_MIME[ext]) return;   // emf/wmf 등 브라우저에서 못 쓰는 형식은 건너뜀
+    if (!IMAGE_MIME[ext]) { skipped += 1; return; }   // emf/wmf 등 브라우저에서 못 쓰는 형식은 건너뜀
     pics.push({ box, mediaPath, ext });
   });
   pics.sort((a, b) => a.box.y - b.box.y);
@@ -157,7 +161,7 @@ async function readSlide(zip, slidePath, slideNo) {
     photos[role].push({ name: p.mediaPath.split('/').pop(), mime: IMAGE_MIME[p.ext], bytes });
   }
 
-  return { slideNo, title, fields, photos };
+  return { slideNo, title, fields, photos, skipped };
 }
 
 /* ---- PPTX 전체 ---- */
@@ -209,7 +213,7 @@ function renderImportList() {
         <input class="imp-name" data-i="${i}" value="${esc(c.title)}" placeholder="매체명" style="margin-top:6px">
         <div class="meta">
           ${esc(c.fields['지역'] || '')} · ${esc(c.fields['위치'] || '')}<br>
-          ${esc(c.fields['매체종류'] || '')} · ${esc(c.fields['소재'] || '')} · 사진 ${photoCount}장
+          ${esc(c.fields['매체종류'] || '')} · ${esc(c.fields['소재'] || '')} · 사진 ${photoCount}장${c.skipped ? ` (미지원 형식 ${c.skipped}개 제외)` : ''}
         </div>
       </div>`;
   }).join('');
