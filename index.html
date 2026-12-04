@@ -59,7 +59,7 @@
 </head>
 <body>
 <header>
-  <h1>옥외매체 바잉 <span><button id="newBtn">+ 매체 등록</button> <button id="logoutBtn" style="display:none">로그아웃</button></span></h1>
+  <h1>옥외매체 바잉 <span><button id="newBtn">+ 매체 등록</button> <button id="importOpenBtn">PPT 가져오기</button> <button id="logoutBtn" style="display:none">로그아웃</button></span></h1>
   <div class="filters">
     <input id="kw" placeholder="매체명·위치·비고 검색">
     <select id="region"><option value="">지역 전체</option></select>
@@ -85,6 +85,18 @@
       <input id="advertiser" placeholder="광고주명 (표지에 표시, 선택)">
       <button id="previewBtn" disabled>제안서 미리보기</button>
     </div>
+  </section>
+
+  <section id="importSec" style="display:none">
+    <button class="back" id="importBackBtn">← 목록으로</button>
+    <div class="basket-box">
+      <b>PPT로 매체 가져오기</b>
+      <p class="meta">표(지역·위치·매체 종류 등)가 있는 슬라이드를 매체로 읽습니다. 체크한 매체만 시트에 등록되며, 검토상태는 '자동추출'이 됩니다.</p>
+      <input type="file" id="importFile" accept=".pptx">
+      <p class="meta" id="importMsg"></p>
+    </div>
+    <div id="importList"></div>
+    <button id="importRunBtn" style="display:none">체크한 매체 등록</button>
   </section>
 
   <section id="preview">
@@ -330,6 +342,7 @@ window.addEventListener('load', initAuth);
 <script src="proposal.js"></script>
 <script src="preview.js"></script>
 <script src="photo.js"></script>
+<script src="ppt_import.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>
